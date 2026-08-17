@@ -127,6 +127,11 @@ class Provider(Base):
     rate_bucket: Mapped[str] = mapped_column(String(32))
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     last_request_at: Mapped[datetime | None] = mapped_column(DateTime)
+    # Preenchido ao receber 403 ou 429: a fonte fica fora até este instante.
+    # Persistido de propósito — um bloqueio que some no reinício faz a aplicação
+    # voltar batendo na loja que acabou de recusá-la, e é assim que bloqueio
+    # temporário vira permanente.
+    disabled_until: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class Market(Base):

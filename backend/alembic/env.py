@@ -24,6 +24,18 @@ if config.config_file_name is not None:
 # É daqui que o autogenerate descobre o esquema desejado.
 target_metadata = Base.metadata
 
+# Índices baseados em expressão que o SQLite não consegue refletir. O Alembic os
+# vê como "mudados" em toda revisão e propõe derrubar e recriar — e, no
+# downgrade, recria sem o DESC. Eles são geridos à mão na migração inicial e
+# ficam fora da comparação para que nenhuma revisão futura os degrade.
+INDICES_SOB_GESTAO_MANUAL = frozenset({"ix_price_quote_print_market_collected"})
+
+
+def _incluir_objeto(objeto, nome, tipo, refletido, comparar_com) -> bool:
+    if tipo == "index" and nome in INDICES_SOB_GESTAO_MANUAL:
+        return False
+    return True
+
 
 def _url_do_banco() -> str:
     """URL do ini quando presente; senão, a das configurações da aplicação."""
@@ -41,6 +53,7 @@ def _configurar_contexto(connection: Connection) -> None:
         # então o Alembic emula recriando a tabela e copiando os dados.
         render_as_batch=True,
         compare_type=True,
+        include_object=_incluir_objeto,
     )
 
 

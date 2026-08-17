@@ -31,6 +31,11 @@ class ProviderSettings(BaseModel):
     min_interval_seconds: float = Field(gt=0)
     rate_bucket: str
     enabled: bool = True
+    # API pública e documentada para uso programático, em oposição a uma vitrine
+    # HTML que raspamos. Decide o comportamento quando o robots.txt não pode ser
+    # lido: para raspagem falhamos fechado, porque política desconhecida é
+    # tratada como proibição; para API documentada seguimos em frente.
+    official_api: bool = False
 
     @property
     def kind(self) -> str:
@@ -57,16 +62,19 @@ def _provedores_padrao() -> dict[str, ProviderSettings]:
             base_url="https://api.scryfall.com",
             min_interval_seconds=0.1,
             rate_bucket="scryfall",
+            official_api=True,
         ),
         "pokemontcg": ProviderSettings(
             base_url="https://api.pokemontcg.io/v2",
             min_interval_seconds=0.1,
             rate_bucket="pokemontcg",
+            official_api=True,
         ),
         "riftscribe": ProviderSettings(
             base_url="https://riftscribe.gg",
             min_interval_seconds=1.0,
             rate_bucket="riftscribe",
+            official_api=True,
         ),
         "mypcards": ProviderSettings(
             base_url="https://mypcards.com",
