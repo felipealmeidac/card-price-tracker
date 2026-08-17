@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import cards, ops
+from app.api.routes import cards, ops, prices
 from app.composicao import Componentes
 from app.config import Settings
 from app.db.engine import criar_engine, criar_fabrica_de_sessoes
@@ -59,4 +59,5 @@ def criar_app(componentes: Componentes | None = None) -> FastAPI:
 
     app.include_router(cards.roteador, prefix=PREFIXO)
     app.include_router(ops.roteador, prefix=PREFIXO)
+    app.include_router(prices.roteador, prefix=PREFIXO)
     return app

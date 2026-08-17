@@ -17,6 +17,7 @@ from app.config import Settings
 from app.http.client import ClienteHttp
 from app.http.rate_limiter import LimitadorDeRitmo
 from app.http.robots import PortaoRobots
+from app.services.comparison import ServicoDeComparacao
 from app.services.fx import ServicoDeCambio
 from app.services.search import ServicoDeBusca
 from app.sources.base import Source
@@ -49,6 +50,7 @@ class Componentes:
     cliente: ClienteHttp
     cambio: ServicoDeCambio
     busca: ServicoDeBusca
+    comparacao: ServicoDeComparacao
     engine: AsyncEngine | None = None
 
     @classmethod
@@ -66,13 +68,15 @@ class Componentes:
             configuracoes,
             fontes_padrao(cliente, configuracoes) if fontes is None else fontes,
         )
+        cambio = ServicoDeCambio(cliente, fabrica_de_sessoes, configuracoes)
         return cls(
             configuracoes=configuracoes,
             fabrica_de_sessoes=fabrica_de_sessoes,
             registro=registro,
             cliente=cliente,
-            cambio=ServicoDeCambio(cliente, fabrica_de_sessoes, configuracoes),
+            cambio=cambio,
             busca=ServicoDeBusca(registro, fabrica_de_sessoes),
+            comparacao=ServicoDeComparacao(registro, fabrica_de_sessoes, cambio),
             engine=engine,
         )
 
