@@ -59,6 +59,22 @@ target-version = "py313"
 # B: bugbear (armadilhas reais) · SIM: simplificações legíveis
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.flake8-bugbear]
+# B008 proíbe chamada de função em valor padrão de argumento — a armadilha é o
+# padrão mutável avaliado uma vez só. No FastAPI a chamada no padrão é o próprio
+# mecanismo de injeção: `Depends(...)` e `Query(...)` devolvem marcadores que o
+# framework lê na assinatura. Sem esta lista, a única saída seria `# noqa` em
+# toda rota.
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Header",
+    "fastapi.Path",
+    "fastapi.Query",
+]
+
 [tool.mypy]
 python_version = "3.13"
 files = ["app"]

@@ -1,0 +1,62 @@
+"""Aplicação FastAPI.
+
+A montagem dos componentes vive em ``app.composicao``; aqui só se cria a
+aplicação e se penduram as rotas.
+
+Quando ``componentes`` é passado — o caso dos testes — a aplicação já nasce
+pronta, sem depender do ciclo de vida ASGI. Isso importa porque o transporte
+ASGI do httpx **não executa lifespan**, e um teste ficaria com o estado vazio.
+Sem argumento, o ciclo de vida monta tudo a partir da configuração e desfaz no
+encerramento.
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api.routes import cards, ops
+from app.composicao import Componentes
+from app.config import Settings
+from app.db.engine import criar_engine, criar_fabrica_de_sessoes
+from app.logging import configurar_logs
+
+PREFIXO = "/api"
+
+
+def criar_app(componentes: Componentes | None = None) -> FastAPI:
+    """Cria a aplicação. Passe ``componentes`` para injetar um grafo próprio."""
+
+    @asynccontextmanager
+    async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
+        if componentes is not None:
+            # Já pendurado abaixo; o dono dos recursos é quem os injetou.
+            yield
+            return
+
+        configuracoes = Settings()
+        configurar_logs()
+        engine = criar_engine(configuracoes.database_url)
+        montados = Componentes.montar(
+            configuracoes,
+            criar_fabrica_de_sessoes(engine),
+            engine=engine,
+        )
+        app.state.componentes = montados
+        try:
+            yield
+        finally:
+            await montados.encerrar()
+
+    app = FastAPI(
+        title="Card Price Tracker",
+        summary="Comparação de preços de cartas de TCG",
+        lifespan=ciclo_de_vida,
+    )
+
+    if componentes is not None:
+        app.state.componentes = componentes
+
+    app.include_router(cards.roteador, prefix=PREFIXO)
+    app.include_router(ops.roteador, prefix=PREFIXO)
+    return app

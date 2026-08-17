@@ -151,13 +151,31 @@ class Listing:
 
 @runtime_checkable
 class Source(Protocol):
-    """A porta única por onde todo catálogo e todo preço entram."""
+    """A porta única por onde todo catálogo e todo preço entram.
 
-    code: str
-    games: frozenset[GameCode]
-    capabilities: frozenset[Capability]
-    markets: frozenset[str]
-    min_interval_seconds: float
+    Os cinco atributos são **somente leitura** de propósito. Declarados como
+    variáveis de instância, uma implementação que os fixasse em ``ClassVar`` —
+    que é o caso de todas as nossas, via ``FonteBase`` — deixaria de satisfazer
+    o protocolo: um atributo de classe não aceita atribuição por instância, e o
+    protocolo estaria prometendo algo que ninguém cumpre. Como propriedade, o
+    contrato passa a ser só "dá para ler", e ``ClassVar``, atributo de instância
+    e ``property`` valem igualmente.
+    """
+
+    @property
+    def code(self) -> str: ...
+
+    @property
+    def games(self) -> frozenset[GameCode]: ...
+
+    @property
+    def capabilities(self) -> frozenset[Capability]: ...
+
+    @property
+    def markets(self) -> frozenset[str]: ...
+
+    @property
+    def min_interval_seconds(self) -> float: ...
 
     async def search_catalog(self, query: CatalogQuery) -> list[PrintRecord]:
         """Busca impressões no catálogo da fonte."""
