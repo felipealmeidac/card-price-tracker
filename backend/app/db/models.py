@@ -97,7 +97,10 @@ class Print(Base):
     set_name: Mapped[str] = mapped_column(String(128))
     collector_number: Mapped[str | None] = mapped_column(String(32))
     language: Mapped[str] = mapped_column(String(8))
-    finish: Mapped[str] = mapped_column(String(16))
+    # 32, e não 16: as variantes do Pokémon TCG são o acabamento, e chegam com
+    # nomes como "1stEditionHolofoil". O SQLite ignora o limite, mas a
+    # declaração precisa ser verdadeira.
+    finish: Mapped[str] = mapped_column(String(32))
     catalog_source: Mapped[str] = mapped_column(String(32))
     external_id: Mapped[str] = mapped_column(String(64))
     released_at: Mapped[date | None] = mapped_column(Date)
