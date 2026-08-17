@@ -18,6 +18,7 @@ from sqlalchemy import select, text
 from app.composicao import Componentes, obter_componentes
 from app.db.models import FxRate, Provider, agora_utc
 from app.services.fx import MOEDA_DESTINO, VALIDADE
+from app.sources.base import SourceKind
 
 logger = structlog.get_logger(__name__)
 
@@ -26,7 +27,9 @@ roteador = APIRouter(tags=["ops"])
 
 class FonteResposta(BaseModel):
     code: str
-    kind: str
+    # O mesmo enumerado do QuoteRow: publicar um como enum e o outro como string
+    # livre deixaria metade do contrato verificável e a outra metade não.
+    kind: SourceKind
     enabled: bool
     games: list[str]
     markets: list[str]
@@ -85,7 +88,7 @@ async def listar_fontes(
         respostas.append(
             FonteResposta(
                 code=codigo,
-                kind=registro.kind_de(codigo).value,
+                kind=registro.kind_de(codigo),
                 enabled=True,
                 games=sorted(j.value for j in fonte.games),
                 markets=sorted(fonte.markets),

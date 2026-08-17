@@ -10,7 +10,8 @@ quem perguntar (R5.15, R5.17).
 **Nenhuma linha some.** Toda ausência vira um ``status``, nunca uma omissão. São
 cinco maneiras diferentes de não ter preço, e confundi-las mente para o usuário:
 não achou a carta, ainda não foi coletada, está sendo coletada agora, a fonte
-falhou, ou a integração não existe.
+falhou, ou a integração não existe. Com ``priced``, são os seis valores que o
+contrato publicado enumera.
 
 **O matcher não é chamado aqui.** As fontes implementadas são APIs consultadas
 por identidade exata — o Scryfall busca em ``/cards/{edicao}/{numero}``, então a
@@ -23,6 +24,7 @@ import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
+from enum import StrEnum
 
 import structlog
 from sqlalchemy import select
@@ -57,12 +59,30 @@ logger = structlog.get_logger(__name__)
 
 VALIDADE = timedelta(hours=24)
 
-PRECIFICADO = "priced"
-NAO_ENCONTRADO = "not_found"
-NAO_COLETADO = "not_collected_yet"
-COLETA_EM_ANDAMENTO = "collection_in_progress"
-FALHOU = "failed"
-INDISPONIVEL = "unavailable"
+
+class StatusDaLinha(StrEnum):
+    """As seis maneiras de uma linha existir na comparação.
+
+    Enumerado, e não string livre, porque este valor **é** o contrato: o esquema
+    publicado obriga a interface a tratar os seis casos, e um sétimo estado
+    futuro aparece como quebra de contrato em vez de linha em branco na tela.
+    """
+
+    PRECIFICADO = "priced"
+    NAO_ENCONTRADO = "not_found"
+    NAO_COLETADO = "not_collected_yet"
+    COLETA_EM_ANDAMENTO = "collection_in_progress"
+    FALHOU = "failed"
+    INDISPONIVEL = "unavailable"
+
+
+# Atalhos de leitura — o corpo do módulo fica mais direto com eles.
+PRECIFICADO = StatusDaLinha.PRECIFICADO
+NAO_ENCONTRADO = StatusDaLinha.NAO_ENCONTRADO
+NAO_COLETADO = StatusDaLinha.NAO_COLETADO
+COLETA_EM_ANDAMENTO = StatusDaLinha.COLETA_EM_ANDAMENTO
+FALHOU = StatusDaLinha.FALHOU
+INDISPONIVEL = StatusDaLinha.INDISPONIVEL
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,8 +91,8 @@ class LinhaDeComparacao:
 
     market: str
     provider: str
-    kind: str
-    status: str
+    kind: SourceKind
+    status: StatusDaLinha
     amount: Decimal | None = None
     currency: str | None = None
     amount_brl: Decimal | None = None
@@ -225,12 +245,12 @@ class ServicoDeComparacao:
             for codigo_mercado, id_mercado, codigo_provedor, id_provedor in linhas
         ]
 
-    def _kind_declarado(self, codigo: str) -> str:
+    def _kind_declarado(self, codigo: str) -> SourceKind:
         """O tipo que a configuração declara, mesmo sem fonte implementada."""
         try:
-            return self._registro.kind_de(codigo).value
+            return self._registro.kind_de(codigo)
         except Exception:
-            return SourceKind.COLLECTION_ONLY.value
+            return SourceKind.COLLECTION_ONLY
 
     def _indisponiveis(
         self, codigo: str, grupo: list[_Vinculo]
@@ -277,7 +297,7 @@ class ServicoDeComparacao:
                     LinhaDeComparacao(
                         market=vinculo.market_code,
                         provider=codigo,
-                        kind=SourceKind.LIVE.value,
+                        kind=SourceKind.LIVE,
                         status=FALHOU,
                         failure_reason=motivo,
                     )
@@ -297,7 +317,7 @@ class ServicoDeComparacao:
                     LinhaDeComparacao(
                         market=vinculo.market_code,
                         provider=codigo,
-                        kind=SourceKind.LIVE.value,
+                        kind=SourceKind.LIVE,
                         status=NAO_ENCONTRADO,
                     )
                 )
@@ -322,7 +342,7 @@ class ServicoDeComparacao:
         return LinhaDeComparacao(
             market=vinculo.market_code,
             provider=codigo,
-            kind=SourceKind.LIVE.value,
+            kind=SourceKind.LIVE,
             status=PRECIFICADO,
             amount=convertida.amount,
             currency=convertida.currency,
@@ -351,7 +371,7 @@ class ServicoDeComparacao:
                         LinhaDeComparacao(
                             market=vinculo.market_code,
                             provider=codigo,
-                            kind=SourceKind.COLLECTION_ONLY.value,
+                            kind=SourceKind.COLLECTION_ONLY,
                             status=await self._ausencia(sessao, print_id, vinculo),
                         )
                     )
@@ -361,7 +381,7 @@ class ServicoDeComparacao:
                     LinhaDeComparacao(
                         market=vinculo.market_code,
                         provider=codigo,
-                        kind=SourceKind.COLLECTION_ONLY.value,
+                        kind=SourceKind.COLLECTION_ONLY,
                         status=PRECIFICADO,
                         amount=de_centavos(cotacao.amount_cents),
                         currency=cotacao.currency,
@@ -401,7 +421,7 @@ class ServicoDeComparacao:
 
     async def _ausencia(
         self, sessao: AsyncSession, print_id: int, vinculo: _Vinculo
-    ) -> str:
+    ) -> StatusDaLinha:
         """Distingue "a fila já sabe" de "ninguém pediu ainda" (R2.5).
 
         ``running`` conta tanto quanto ``pending``: para quem olha a tela, a

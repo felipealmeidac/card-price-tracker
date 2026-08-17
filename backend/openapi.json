@@ -1,0 +1,1399 @@
+{
+  "components": {
+    "schemas": {
+      "BuscaResposta": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ImpressaoResposta"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "truncated"
+        ],
+        "title": "BuscaResposta",
+        "type": "object"
+      },
+      "CambioResposta": {
+        "properties": {
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/TaxaAplicada"
+            },
+            "title": "Rates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rates"
+        ],
+        "title": "CambioResposta",
+        "type": "object"
+      },
+      "ColetaPedido": {
+        "properties": {
+          "print_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Print Id"
+          }
+        },
+        "title": "ColetaPedido",
+        "type": "object"
+      },
+      "ColetaResposta": {
+        "properties": {
+          "enqueued": {
+            "title": "Enqueued",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "enqueued"
+        ],
+        "title": "ColetaResposta",
+        "type": "object"
+      },
+      "ComparacaoResposta": {
+        "properties": {
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/FalhaResposta"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "fx": {
+            "$ref": "#/components/schemas/CambioResposta"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaResposta"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "fx",
+          "failures"
+        ],
+        "title": "ComparacaoResposta",
+        "type": "object"
+      },
+      "EstatisticasResposta": {
+        "properties": {
+          "latest": {
+            "title": "Latest",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "string"
+          },
+          "min": {
+            "title": "Min",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "latest"
+        ],
+        "title": "EstatisticasResposta",
+        "type": "object"
+      },
+      "ExecucaoResposta": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "points_recorded": {
+            "title": "Points Recorded",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "trigger",
+          "status",
+          "points_recorded",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ExecucaoResposta",
+        "type": "object"
+      },
+      "ExecucoesResposta": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ExecucaoResposta"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "runs"
+        ],
+        "title": "ExecucoesResposta",
+        "type": "object"
+      },
+      "FalhaResposta": {
+        "properties": {
+          "markets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "markets",
+          "reason"
+        ],
+        "title": "FalhaResposta",
+        "type": "object"
+      },
+      "FonteResposta": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "games": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "last_request_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Request At"
+          },
+          "markets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "min_interval_seconds": {
+            "title": "Min Interval Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "enabled",
+          "games",
+          "markets",
+          "min_interval_seconds",
+          "last_request_at"
+        ],
+        "title": "FonteResposta",
+        "type": "object"
+      },
+      "GameCode": {
+        "description": "Os três jogos cobertos. Os valores casam com ``game.code`` no banco.",
+        "enum": [
+          "MTG",
+          "PKM",
+          "RFT"
+        ],
+        "title": "GameCode",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HistoricoResposta": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "insufficient": {
+            "title": "Insufficient",
+            "type": "boolean"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SerieResposta"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "stats": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstatisticasResposta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "days",
+          "series",
+          "stats",
+          "insufficient"
+        ],
+        "title": "HistoricoResposta",
+        "type": "object"
+      },
+      "ImpressaoResposta": {
+        "description": "Os campos que a R1.6 exige em todo resultado.",
+        "properties": {
+          "collector_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector Number"
+          },
+          "finish": {
+            "title": "Finish",
+            "type": "string"
+          },
+          "game": {
+            "title": "Game",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_pt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Pt"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "set_code": {
+            "title": "Set Code",
+            "type": "string"
+          },
+          "set_name": {
+            "title": "Set Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "game",
+          "name_en",
+          "name_pt",
+          "set_code",
+          "set_name",
+          "collector_number",
+          "language",
+          "finish",
+          "released_at"
+        ],
+        "title": "ImpressaoResposta",
+        "type": "object"
+      },
+      "InclusaoPedido": {
+        "properties": {
+          "print_id": {
+            "title": "Print Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "print_id"
+        ],
+        "title": "InclusaoPedido",
+        "type": "object"
+      },
+      "InclusaoResposta": {
+        "properties": {
+          "already_tracked": {
+            "title": "Already Tracked",
+            "type": "boolean"
+          },
+          "enqueued": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Enqueued",
+            "type": "array"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemResposta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "already_tracked",
+          "entry",
+          "enqueued"
+        ],
+        "title": "InclusaoResposta",
+        "type": "object"
+      },
+      "ItemResposta": {
+        "properties": {
+          "added_at": {
+            "format": "date-time",
+            "title": "Added At",
+            "type": "string"
+          },
+          "amount_brl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Brl"
+          },
+          "collected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected At"
+          },
+          "collector_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector Number"
+          },
+          "finish": {
+            "title": "Finish",
+            "type": "string"
+          },
+          "game": {
+            "title": "Game",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_pt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Pt"
+          },
+          "print_id": {
+            "title": "Print Id",
+            "type": "integer"
+          },
+          "set_code": {
+            "title": "Set Code",
+            "type": "string"
+          },
+          "set_name": {
+            "title": "Set Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "print_id",
+          "game",
+          "name_en",
+          "name_pt",
+          "set_code",
+          "set_name",
+          "collector_number",
+          "language",
+          "finish",
+          "added_at",
+          "amount_brl",
+          "market",
+          "collected_at"
+        ],
+        "title": "ItemResposta",
+        "type": "object"
+      },
+      "JogoResposta": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "JogoResposta",
+        "type": "object"
+      },
+      "LinhaResposta": {
+        "description": "O contrato QuoteRow do design.\n\nDinheiro trafega como string decimal, nunca como número: JSON não tem\ndecimal exato, e um float aqui reintroduziria o erro de arredondamento que o\nresto do sistema evita usando Decimal e centavos inteiros.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "amount_brl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Brl"
+          },
+          "collected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected At"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "fx_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fx Rate"
+          },
+          "fx_stale": {
+            "title": "Fx Stale",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SourceKind"
+          },
+          "listing_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Url"
+          },
+          "market": {
+            "title": "Market",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusDaLinha"
+          }
+        },
+        "required": [
+          "market",
+          "provider",
+          "kind",
+          "status",
+          "amount",
+          "currency",
+          "amount_brl",
+          "fx_rate",
+          "fx_stale",
+          "collected_at",
+          "stale",
+          "listing_url",
+          "failure_reason"
+        ],
+        "title": "LinhaResposta",
+        "type": "object"
+      },
+      "ListaResposta": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemResposta"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ListaResposta",
+        "type": "object"
+      },
+      "PontoResposta": {
+        "properties": {
+          "amount_brl": {
+            "title": "Amount Brl",
+            "type": "string"
+          },
+          "collected_at": {
+            "format": "date-time",
+            "title": "Collected At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collected_at",
+          "amount_brl"
+        ],
+        "title": "PontoResposta",
+        "type": "object"
+      },
+      "SerieResposta": {
+        "properties": {
+          "market": {
+            "title": "Market",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PontoResposta"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "market",
+          "points"
+        ],
+        "title": "SerieResposta",
+        "type": "object"
+      },
+      "SourceKind": {
+        "description": "Se a fonte pode ser consultada durante uma busca, ou só pelo coletor.",
+        "enum": [
+          "live",
+          "collection_only"
+        ],
+        "title": "SourceKind",
+        "type": "string"
+      },
+      "StatusDaLinha": {
+        "description": "As seis maneiras de uma linha existir na comparação.\n\nEnumerado, e não string livre, porque este valor **é** o contrato: o esquema\npublicado obriga a interface a tratar os seis casos, e um sétimo estado\nfuturo aparece como quebra de contrato em vez de linha em branco na tela.",
+        "enum": [
+          "priced",
+          "not_found",
+          "not_collected_yet",
+          "collection_in_progress",
+          "failed",
+          "unavailable"
+        ],
+        "title": "StatusDaLinha",
+        "type": "string"
+      },
+      "TaxaAplicada": {
+        "properties": {
+          "base": {
+            "title": "Base",
+            "type": "string"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "base",
+          "quote",
+          "rate",
+          "fetched_at",
+          "stale"
+        ],
+        "title": "TaxaAplicada",
+        "type": "object"
+      },
+      "TaxaResposta": {
+        "properties": {
+          "base": {
+            "title": "Base",
+            "type": "string"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "number"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "base",
+          "quote",
+          "rate",
+          "fetched_at",
+          "stale"
+        ],
+        "title": "TaxaResposta",
+        "type": "object"
+      },
+      "TaxasResposta": {
+        "properties": {
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/TaxaResposta"
+            },
+            "title": "Rates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rates"
+        ],
+        "title": "TaxasResposta",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "summary": "Comparação de preços de cartas de TCG",
+    "title": "Card Price Tracker",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/collect": {
+      "post": {
+        "operationId": "coletar_api_collect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ColetaPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColetaResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coletar",
+        "tags": [
+          "collect"
+        ]
+      }
+    },
+    "/api/collect/runs": {
+      "get": {
+        "operationId": "execucoes_api_collect_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucoesResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Execucoes",
+        "tags": [
+          "collect"
+        ]
+      }
+    },
+    "/api/fx": {
+      "get": {
+        "description": "Taxas em cache com a idade explícita — nada é buscado aqui.",
+        "operationId": "taxas_de_cambio_api_fx_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxasResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Taxas De Cambio",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/games": {
+      "get": {
+        "operationId": "listar_jogos_api_games_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JogoResposta"
+                  },
+                  "title": "Response Listar Jogos Api Games Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar Jogos",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Reporta a falha do banco como 503, em vez de deixar estourar (R12.4).",
+        "operationId": "saude_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Saude",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/prints/{print_id}": {
+      "get": {
+        "operationId": "obter_impressao_api_prints__print_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "print_id",
+            "required": true,
+            "schema": {
+              "title": "Print Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpressaoResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Obter Impressao",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/prints/{print_id}/history": {
+      "get": {
+        "description": "Série de preços em real, uma por mercado.\n\nHistórico curto devolve 200 com ``insufficient``, e não uma lista vazia: a\ntela precisa saber a diferença entre \"ainda não medimos o bastante\" e \"não\nhá nada aqui\" (R8.3).",
+        "operationId": "historico_api_prints__print_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "print_id",
+            "required": true,
+            "schema": {
+              "title": "Print Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Janela em dias: 30, 90 ou 365",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "description": "Janela em dias: 30, 90 ou 365",
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historico",
+        "tags": [
+          "prices"
+        ]
+      }
+    },
+    "/api/prints/{print_id}/quotes": {
+      "get": {
+        "operationId": "comparar_api_prints__print_id__quotes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "print_id",
+            "required": true,
+            "schema": {
+              "title": "Print Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparacaoResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Comparar",
+        "tags": [
+          "prices"
+        ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "description": "Busca cartas por nome.\n\nUm termo curto demais vira 422 com o nome do campo, e não 500: o usuário\nprecisa saber o que corrigir.",
+        "operationId": "buscar_api_search_get",
+        "parameters": [
+          {
+            "description": "Nome da carta, em português ou inglês",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "Nome da carta, em português ou inglês",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Código do jogo: MTG, PKM ou RFT",
+            "in": "query",
+            "name": "game",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/GameCode",
+              "description": "Código do jogo: MTG, PKM ou RFT"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuscaResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Buscar",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/sources": {
+      "get": {
+        "operationId": "listar_fontes_api_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FonteResposta"
+                  },
+                  "title": "Response Listar Fontes Api Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar Fontes",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/wishlist": {
+      "get": {
+        "operationId": "listar_api_wishlist_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar",
+        "tags": [
+          "wishlist"
+        ]
+      },
+      "post": {
+        "operationId": "adicionar_api_wishlist_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InclusaoPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InclusaoResposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adicionar",
+        "tags": [
+          "wishlist"
+        ]
+      }
+    },
+    "/api/wishlist/{print_id}": {
+      "delete": {
+        "operationId": "remover_api_wishlist__print_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "print_id",
+            "required": true,
+            "schema": {
+              "title": "Print Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remover",
+        "tags": [
+          "wishlist"
+        ]
+      }
+    }
+  }
+}

@@ -14,10 +14,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.composicao import Componentes, obter_componentes
-from app.services.comparison import LinhaDeComparacao, ResultadoDaComparacao
+from app.services.comparison import (
+    LinhaDeComparacao,
+    ResultadoDaComparacao,
+    StatusDaLinha,
+)
 from app.services.erros import ImpressaoDesconhecida
 from app.services.fx import MOEDA_DESTINO
 from app.services.history import PERIODO_PADRAO, Historico, PeriodoInvalido
+from app.sources.base import SourceKind
 
 roteador = APIRouter(tags=["prices"])
 
@@ -32,8 +37,10 @@ class LinhaResposta(BaseModel):
 
     market: str
     provider: str
-    kind: str
-    status: str
+    # Enumerados no esquema publicado: uma string livre aqui seria sugestão, não
+    # contrato, e a interface poderia ignorar um estado sem nada quebrar.
+    kind: SourceKind
+    status: StatusDaLinha
     amount: str | None
     currency: str | None
     amount_brl: str | None
