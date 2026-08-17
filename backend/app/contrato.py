@@ -33,9 +33,13 @@ def escrever(caminho: Path = CAMINHO_PADRAO) -> Path:
     ``sort_keys`` e a indentação fixa existem para que o diff de um commit
     mostre a mudança de contrato, e não um embaralhamento de chaves.
     """
+    # newline="\n" explícito: no Windows o padrão traduziria para CRLF e o
+    # arquivo mudaria de conteúdo conforme a máquina que o gerou, contra a regra
+    # de fim de linha do repositório.
     caminho.write_text(
         json.dumps(gerar(), indent=2, ensure_ascii=False, sort_keys=True) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     return caminho
 
