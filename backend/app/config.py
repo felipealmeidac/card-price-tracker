@@ -10,6 +10,10 @@ Os nomes de campo seguem o design (inglês) por serem contrato entre tarefas.
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Acima deste intervalo, uma fonte não consegue responder a uma busca ao vivo:
+# ninguém espera minutos por um preço. As três lojas Liga declaram 360 s.
+LIMITE_COLETA_APENAS_SEGUNDOS = 30.0
+
 
 class ProviderSettings(BaseModel):
     """Ajustes de um provedor — quem emite a requisição e carrega o ritmo.
@@ -27,6 +31,17 @@ class ProviderSettings(BaseModel):
     min_interval_seconds: float = Field(gt=0)
     rate_bucket: str
     enabled: bool = True
+
+    @property
+    def kind(self) -> str:
+        """``collection_only`` quando o ritmo impede consulta ao vivo.
+
+        A regra mora aqui, num lugar só, para que nenhuma fonte possa discordar
+        do próprio limite: quem tem intervalo grande simplesmente não pode
+        responder a uma busca — o usuário não espera seis minutos.
+        """
+        limite = LIMITE_COLETA_APENAS_SEGUNDOS
+        return "collection_only" if self.min_interval_seconds > limite else "live"
 
 
 def _provedores_padrao() -> dict[str, ProviderSettings]:
@@ -88,7 +103,8 @@ class Settings(BaseSettings):
         env_nested_delimiter="__",
     )
 
-    database_url: str = "sqlite:///./card_price_tracker.db"
+    # Driver assíncrono: ver app/db/engine.py para o porquê.
+    database_url: str = "sqlite+aiosqlite:///./card_price_tracker.db"
     api_host: str = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1, le=65535)
     providers: dict[str, ProviderSettings] = Field(

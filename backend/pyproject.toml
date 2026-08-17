@@ -16,6 +16,10 @@ dependencies = [
     # sqlalchemy 2.0.52 saiu em 2026-08-11, dentro da janela de 7 dias.
     # Mantido na 2.0.51 (2026-06-15), a estável anterior.
     "sqlalchemy==2.0.51",
+    # Driver SQLite assíncrono. Necessário porque a espera pelo lock de escrita
+    # (busy timeout de 5 s) congelaria o event loop num motor síncrono, travando
+    # as requisições HTTP em voo durante a coleta noturna.
+    "aiosqlite==0.22.1",
     "alembic==1.19.1",
     "pydantic-settings==2.15.0",
     "apscheduler==3.11.3",
