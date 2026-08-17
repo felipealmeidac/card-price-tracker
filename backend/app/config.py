@@ -1,0 +1,96 @@
+"""Configuração tipada da aplicação.
+
+Tudo é lido do ambiente com o prefixo ``CPT_`` e validado na partida. Um valor
+inválido derruba o processo aqui, com o nome do campo, em vez de aparecer no meio
+de uma coleta noturna como comportamento estranho.
+
+Os nomes de campo seguem o design (inglês) por serem contrato entre tarefas.
+"""
+
+from pydantic import BaseModel, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class ProviderSettings(BaseModel):
+    """Ajustes de um provedor — quem emite a requisição e carrega o ritmo.
+
+    Provedor não é mercado. O Scryfall é um provedor que alimenta dois mercados
+    (TCGplayer em USD, Cardmarket em EUR): o ritmo pertence ao provedor, o preço
+    pertence ao mercado.
+
+    ``min_interval_seconds`` e ``base_url`` são obrigatórios de propósito. Um
+    padrão silencioso para o intervalo faria o coletor martelar uma loja sem que
+    ninguém percebesse — o erro precisa ser alto.
+    """
+
+    base_url: str
+    min_interval_seconds: float = Field(gt=0)
+    rate_bucket: str
+    enabled: bool = True
+
+
+def _provedores_padrao() -> dict[str, ProviderSettings]:
+    """Os sete provedores do design, cada um com o ritmo que sua origem declara.
+
+    Os 360 s das três lojas Liga não são escolha nossa: é o ``Crawl-delay`` que a
+    plataforma declara no próprio robots.txt. As três compartilham um único balde
+    de limite porque são a mesma infraestrutura sob hosts diferentes — um limite
+    declarado em comum se lê melhor como orçamento comum.
+    """
+    return {
+        "scryfall": ProviderSettings(
+            base_url="https://api.scryfall.com",
+            min_interval_seconds=0.1,
+            rate_bucket="scryfall",
+        ),
+        "pokemontcg": ProviderSettings(
+            base_url="https://api.pokemontcg.io/v2",
+            min_interval_seconds=0.1,
+            rate_bucket="pokemontcg",
+        ),
+        "riftscribe": ProviderSettings(
+            base_url="https://riftscribe.gg",
+            min_interval_seconds=1.0,
+            rate_bucket="riftscribe",
+        ),
+        "mypcards": ProviderSettings(
+            base_url="https://mypcards.com",
+            min_interval_seconds=2.0,
+            rate_bucket="mypcards",
+        ),
+        "ligamagic": ProviderSettings(
+            base_url="https://www.ligamagic.com.br",
+            min_interval_seconds=360.0,
+            rate_bucket="liga",
+        ),
+        "ligapokemon": ProviderSettings(
+            base_url="https://www.ligapokemon.com.br",
+            min_interval_seconds=360.0,
+            rate_bucket="liga",
+        ),
+        "ligariftbound": ProviderSettings(
+            base_url="https://www.ligariftbound.com.br",
+            min_interval_seconds=360.0,
+            rate_bucket="liga",
+        ),
+    }
+
+
+class Settings(BaseSettings):
+    """Configuração da aplicação inteira.
+
+    ``BaseSettings`` já traz ``extra='forbid'`` e ``validate_default=True``, então
+    uma variável escrita errada vira erro e os padrões acima também são validados.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="CPT_",
+        env_nested_delimiter="__",
+    )
+
+    database_url: str = "sqlite:///./card_price_tracker.db"
+    api_host: str = "127.0.0.1"
+    api_port: int = Field(default=8000, ge=1, le=65535)
+    providers: dict[str, ProviderSettings] = Field(
+        default_factory=_provedores_padrao
+    )
