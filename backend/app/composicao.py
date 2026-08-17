@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from app.collector.scheduler import Agendador
+from app.collector.worker import Trabalhador
 from app.config import Settings
 from app.http.client import ClienteHttp
 from app.http.rate_limiter import LimitadorDeRitmo
@@ -20,6 +22,7 @@ from app.http.robots import PortaoRobots
 from app.services.comparison import ServicoDeComparacao
 from app.services.fx import ServicoDeCambio
 from app.services.search import ServicoDeBusca
+from app.services.wishlist import ServicoDeListaDeDesejos
 from app.sources.base import Source
 from app.sources.pokemontcg import PokemonTcgSource
 from app.sources.registry import RegistroDeFontes
@@ -51,6 +54,9 @@ class Componentes:
     cambio: ServicoDeCambio
     busca: ServicoDeBusca
     comparacao: ServicoDeComparacao
+    lista: ServicoDeListaDeDesejos
+    agendador: Agendador
+    trabalhador: Trabalhador
     engine: AsyncEngine | None = None
 
     @classmethod
@@ -77,6 +83,9 @@ class Componentes:
             cambio=cambio,
             busca=ServicoDeBusca(registro, fabrica_de_sessoes),
             comparacao=ServicoDeComparacao(registro, fabrica_de_sessoes, cambio),
+            lista=ServicoDeListaDeDesejos(registro, fabrica_de_sessoes),
+            agendador=Agendador(registro, fabrica_de_sessoes),
+            trabalhador=Trabalhador(registro, fabrica_de_sessoes, cambio),
             engine=engine,
         )
 
@@ -94,6 +103,7 @@ class Componentes:
         return cls.montar(configuracoes, fabrica_de_sessoes, fontes=fontes)
 
     async def encerrar(self) -> None:
+        await self.agendador.encerrar()
         await self.cliente.aclose()
         if self.engine is not None:
             await self.engine.dispose()

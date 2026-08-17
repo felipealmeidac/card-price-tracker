@@ -48,3 +48,48 @@ async def sessao(fabrica_de_sessoes):
     """Sessão única para os testes que só precisam ler e gravar."""
     async with fabrica_de_sessoes() as s:
         yield s
+
+
+@pytest_asyncio.fixture
+async def semeado(sessao):
+    """Base com jogos, provedores, mercados e vínculos carregados."""
+    from app.config import Settings
+    from app.db.seed import semear
+
+    await semear(sessao, Settings())
+    await sessao.commit()
+    return sessao
+
+
+@pytest_asyncio.fixture
+async def impressao_mtg(semeado):
+    """Uma impressão de Magic pronta para receber preço. Devolve o id."""
+    from sqlalchemy import select
+
+    from app.db.models import Card, Game, Print
+
+    jogo = (await semeado.execute(select(Game).where(Game.code == "MTG"))).scalar_one()
+    carta = Card(
+        game_id=jogo.id,
+        name_en="Lightning Bolt",
+        name_pt="Raio",
+        normalized_en="lightning bolt",
+        normalized_pt="raio",
+    )
+    semeado.add(carta)
+    await semeado.flush()
+
+    impressao = Print(
+        card_id=carta.id,
+        set_code="M10",
+        set_name="Magic 2010",
+        collector_number="146",
+        language="en",
+        finish="normal",
+        catalog_source="scryfall",
+        external_id="m10-146-normal",
+    )
+    semeado.add(impressao)
+    await semeado.flush()
+    await semeado.commit()
+    return impressao.id

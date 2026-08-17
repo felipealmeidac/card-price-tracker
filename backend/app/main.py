@@ -10,12 +10,14 @@ Sem argumento, o ciclo de vida monta tudo a partir da configuração e desfaz no
 encerramento.
 """
 
+import asyncio
+import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import cards, ops, prices
+from app.api.routes import cards, collect, ops, prices, wishlist
 from app.composicao import Componentes
 from app.config import Settings
 from app.db.engine import criar_engine, criar_fabrica_de_sessoes
@@ -43,9 +45,18 @@ def criar_app(componentes: Componentes | None = None) -> FastAPI:
             engine=engine,
         )
         app.state.componentes = montados
+
+        # O coletor vive dentro deste processo, por decisão de design: cron
+        # em processo evita depender do Agendador de Tarefas do Windows e
+        # mantém a aplicação portátil.
+        montados.agendador.iniciar()
+        laco = asyncio.create_task(montados.trabalhador.executar_para_sempre())
         try:
             yield
         finally:
+            laco.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await laco
             await montados.encerrar()
 
     app = FastAPI(
@@ -60,4 +71,6 @@ def criar_app(componentes: Componentes | None = None) -> FastAPI:
     app.include_router(cards.roteador, prefix=PREFIXO)
     app.include_router(ops.roteador, prefix=PREFIXO)
     app.include_router(prices.roteador, prefix=PREFIXO)
+    app.include_router(wishlist.roteador, prefix=PREFIXO)
+    app.include_router(collect.roteador, prefix=PREFIXO)
     return app

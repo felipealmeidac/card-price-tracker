@@ -22,13 +22,13 @@ vitrine raspada, que a task 9 não conseguiu entregar; quando a primeira aparece
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from decimal import ROUND_HALF_UP, Decimal
-from typing import Protocol
+from decimal import Decimal
 
 import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.collector.queue import ESTADOS_ATIVOS
 from app.db.models import (
     Card,
     CollectionTask,
@@ -40,14 +40,22 @@ from app.db.models import (
     ProviderMarket,
     agora_utc,
 )
-from app.services.fx import Conversion
+from app.services.erros import ImpressaoDesconhecida
+from app.services.precos import Cambio, converter, de_centavos, gravar
 from app.sources.base import Capability, GameCode, PrintRef, QuoteRecord
 from app.sources.registry import RegistroDeFontes, SourceKind
+
+__all__ = [
+    "ImpressaoDesconhecida",
+    "LinhaDeComparacao",
+    "FalhaDeFonte",
+    "ResultadoDaComparacao",
+    "ServicoDeComparacao",
+]
 
 logger = structlog.get_logger(__name__)
 
 VALIDADE = timedelta(hours=24)
-CENTAVO = Decimal("0.01")
 
 PRECIFICADO = "priced"
 NAO_ENCONTRADO = "not_found"
@@ -55,16 +63,6 @@ NAO_COLETADO = "not_collected_yet"
 COLETA_EM_ANDAMENTO = "collection_in_progress"
 FALHOU = "failed"
 INDISPONIVEL = "unavailable"
-
-
-class ImpressaoDesconhecida(LookupError):
-    """Não existe impressão com o id pedido."""
-
-
-class Cambio(Protocol):
-    """O que a comparação precisa do câmbio — só a conversão."""
-
-    async def to_brl(self, amount: Decimal, currency: str) -> Conversion | None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,14 +114,6 @@ class _Vinculo:
     market_id: int
     provider_code: str
     provider_id: int
-
-
-def _de_centavos(centavos: int) -> Decimal:
-    return (Decimal(centavos) / 100).quantize(CENTAVO)
-
-
-def _para_centavos(valor: Decimal) -> int:
-    return int(valor.quantize(CENTAVO, rounding=ROUND_HALF_UP) * 100)
 
 
 class ServicoDeComparacao:
@@ -319,66 +309,32 @@ class ServicoDeComparacao:
     async def _precificada(
         self, codigo: str, vinculo: _Vinculo, cotacao: QuoteRecord, print_id: int
     ) -> LinhaDeComparacao:
-        conversao = await self._cambio.to_brl(cotacao.amount, cotacao.currency)
-        instante = agora_utc()
-
-        await self._gravar(print_id, vinculo, cotacao, conversao, instante)
+        convertida = await converter(
+            self._cambio,
+            cotacao,
+            market_id=vinculo.market_id,
+            instante=agora_utc(),
+        )
+        # A linha da tela de hoje é o ponto do histórico de amanhã. Se a gravação
+        # falhar, o usuário perde um ponto de série — não a resposta que pediu.
+        await gravar(self._fabrica, print_id, convertida)
 
         return LinhaDeComparacao(
             market=vinculo.market_code,
             provider=codigo,
             kind=SourceKind.LIVE.value,
             status=PRECIFICADO,
-            amount=cotacao.amount,
-            currency=cotacao.currency,
+            amount=convertida.amount,
+            currency=convertida.currency,
             # R4.4: sem taxa, o valor original fica e a coluna em real some.
-            amount_brl=conversao.amount_brl if conversao else None,
-            fx_rate=conversao.rate if conversao else None,
-            fx_stale=conversao.stale if conversao else False,
-            fx_fetched_at=conversao.fetched_at if conversao else None,
-            collected_at=instante,
+            amount_brl=convertida.amount_brl,
+            fx_rate=convertida.fx_rate,
+            fx_stale=convertida.fx_stale,
+            fx_fetched_at=convertida.fx_fetched_at,
+            collected_at=convertida.collected_at,
             stale=False,
-            listing_url=cotacao.listing_url,
+            listing_url=convertida.listing_url,
         )
-
-    async def _gravar(
-        self,
-        print_id: int,
-        vinculo: _Vinculo,
-        cotacao: QuoteRecord,
-        conversao: Conversion | None,
-        instante: datetime,
-    ) -> None:
-        """Grava o ponto de preço. A linha da tela de hoje é o histórico de amanhã.
-
-        Falhar aqui não pode custar a comparação: o usuário perde um ponto de
-        série, não a resposta que pediu.
-        """
-        try:
-            async with self._fabrica() as sessao:
-                sessao.add(
-                    PriceQuote(
-                        print_id=print_id,
-                        market_id=vinculo.market_id,
-                        amount_cents=_para_centavos(cotacao.amount),
-                        currency=cotacao.currency,
-                        amount_brl_cents=(
-                            _para_centavos(conversao.amount_brl) if conversao else None
-                        ),
-                        fx_rate=float(conversao.rate) if conversao else None,
-                        fx_stale=conversao.stale if conversao else False,
-                        listing_url=cotacao.listing_url,
-                        collected_at=instante,
-                    )
-                )
-                await sessao.commit()
-        except Exception as erro:
-            logger.error(
-                "falha_ao_gravar_cotacao",
-                print_id=print_id,
-                market=vinculo.market_code,
-                motivo=str(erro),
-            )
 
     async def _armazenado(
         self, codigo: str, grupo: list[_Vinculo], print_id: int
@@ -407,10 +363,10 @@ class ServicoDeComparacao:
                         provider=codigo,
                         kind=SourceKind.COLLECTION_ONLY.value,
                         status=PRECIFICADO,
-                        amount=_de_centavos(cotacao.amount_cents),
+                        amount=de_centavos(cotacao.amount_cents),
                         currency=cotacao.currency,
                         amount_brl=(
-                            _de_centavos(cotacao.amount_brl_cents)
+                            de_centavos(cotacao.amount_brl_cents)
                             if cotacao.amount_brl_cents is not None
                             else None
                         ),
@@ -446,13 +402,19 @@ class ServicoDeComparacao:
     async def _ausencia(
         self, sessao: AsyncSession, print_id: int, vinculo: _Vinculo
     ) -> str:
-        """Distingue "a fila já sabe" de "ninguém pediu ainda" (R2.5)."""
+        """Distingue "a fila já sabe" de "ninguém pediu ainda" (R2.5).
+
+        ``running`` conta tanto quanto ``pending``: para quem olha a tela, a
+        tarefa que está sendo executada agora é exatamente "coletando". Checar
+        só ``pending`` faria a linha voltar a dizer "não coletado" justo no
+        instante em que a coleta começa.
+        """
         consulta = (
             select(CollectionTask.id)
             .where(
                 CollectionTask.print_id == print_id,
                 CollectionTask.provider_id == vinculo.provider_id,
-                CollectionTask.status == "pending",
+                CollectionTask.status.in_(ESTADOS_ATIVOS),
             )
             .limit(1)
         )

@@ -83,3 +83,9 @@ warn_redundant_casts = true
 warn_return_any = true
 no_implicit_optional = true
 disallow_untyped_defs = true
+
+# O APScheduler 3.x não publica py.typed. Ignorar a ausência de stubs é
+# preferível a instalar um pacote de tipos de terceiros só para isto.
+[[tool.mypy.overrides]]
+module = ["apscheduler.*"]
+ignore_missing_imports = true
