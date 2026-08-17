@@ -10,16 +10,14 @@ Só o 404 de impressão inexistente é erro, porque aí não há o que comparar.
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.composicao import Componentes, obter_componentes
-from app.services.comparison import (
-    ImpressaoDesconhecida,
-    LinhaDeComparacao,
-    ResultadoDaComparacao,
-)
+from app.services.comparison import LinhaDeComparacao, ResultadoDaComparacao
+from app.services.erros import ImpressaoDesconhecida
 from app.services.fx import MOEDA_DESTINO
+from app.services.history import PERIODO_PADRAO, Historico, PeriodoInvalido
 
 roteador = APIRouter(tags=["prices"])
 
@@ -110,6 +108,82 @@ def _cambio(resultado: ResultadoDaComparacao) -> CambioResposta:
             stale=linha.fx_stale,
         )
     return CambioResposta(rates=[taxas[moeda] for moeda in sorted(taxas)])
+
+
+class PontoResposta(BaseModel):
+    collected_at: datetime
+    amount_brl: str
+
+
+class SerieResposta(BaseModel):
+    market: str
+    points: list[PontoResposta]
+
+
+class EstatisticasResposta(BaseModel):
+    # Os nomes vêm do contrato do design; `min` e `max` sombreiam embutidos do
+    # Python apenas como nomes de campo, o que é inofensivo aqui.
+    min: str
+    max: str
+    latest: str
+
+
+class HistoricoResposta(BaseModel):
+    days: int
+    series: list[SerieResposta]
+    stats: EstatisticasResposta | None
+    insufficient: bool
+
+
+def _historico(origem: Historico) -> HistoricoResposta:
+    return HistoricoResposta(
+        days=origem.days,
+        series=[
+            SerieResposta(
+                market=serie.market,
+                points=[
+                    PontoResposta(
+                        collected_at=ponto.collected_at,
+                        amount_brl=str(ponto.amount_brl),
+                    )
+                    for ponto in serie.points
+                ],
+            )
+            for serie in origem.series
+        ],
+        stats=(
+            EstatisticasResposta(
+                min=str(origem.stats.minimum),
+                max=str(origem.stats.maximum),
+                latest=str(origem.stats.latest),
+            )
+            if origem.stats is not None
+            else None
+        ),
+        insufficient=origem.insufficient,
+    )
+
+
+@roteador.get("/prints/{print_id}/history", response_model=HistoricoResposta)
+async def historico(
+    print_id: int,
+    days: int = Query(PERIODO_PADRAO, description="Janela em dias: 30, 90 ou 365"),
+    componentes: Componentes = Depends(obter_componentes),
+) -> HistoricoResposta:
+    """Série de preços em real, uma por mercado.
+
+    Histórico curto devolve 200 com ``insufficient``, e não uma lista vazia: a
+    tela precisa saber a diferença entre "ainda não medimos o bastante" e "não
+    há nada aqui" (R8.3).
+    """
+    try:
+        resultado = await componentes.historico.serie(print_id, days)
+    except PeriodoInvalido as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    except ImpressaoDesconhecida as erro:
+        raise HTTPException(status_code=404, detail=str(erro)) from erro
+
+    return _historico(resultado)
 
 
 @roteador.get("/prints/{print_id}/quotes", response_model=ComparacaoResposta)

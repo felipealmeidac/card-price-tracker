@@ -21,6 +21,7 @@ from app.http.rate_limiter import LimitadorDeRitmo
 from app.http.robots import PortaoRobots
 from app.services.comparison import ServicoDeComparacao
 from app.services.fx import ServicoDeCambio
+from app.services.history import ServicoDeHistorico
 from app.services.search import ServicoDeBusca
 from app.services.wishlist import ServicoDeListaDeDesejos
 from app.sources.base import Source
@@ -55,6 +56,7 @@ class Componentes:
     busca: ServicoDeBusca
     comparacao: ServicoDeComparacao
     lista: ServicoDeListaDeDesejos
+    historico: ServicoDeHistorico
     agendador: Agendador
     trabalhador: Trabalhador
     engine: AsyncEngine | None = None
@@ -84,6 +86,7 @@ class Componentes:
             busca=ServicoDeBusca(registro, fabrica_de_sessoes),
             comparacao=ServicoDeComparacao(registro, fabrica_de_sessoes, cambio),
             lista=ServicoDeListaDeDesejos(registro, fabrica_de_sessoes),
+            historico=ServicoDeHistorico(fabrica_de_sessoes),
             agendador=Agendador(registro, fabrica_de_sessoes),
             trabalhador=Trabalhador(registro, fabrica_de_sessoes, cambio),
             engine=engine,
