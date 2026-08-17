@@ -50,11 +50,11 @@ async def _jogo_e_impressao(sessao):
 
 
 async def test_todas_as_tabelas_sao_criadas(sessao) -> None:
-    """As onze tabelas do diagrama ER existem depois de create_all."""
+    """As doze tabelas do diagrama ER existem depois de create_all."""
     conexao = await sessao.connection()
     nomes = await conexao.run_sync(lambda c: set(inspect(c).get_table_names()))
 
-    assert TABELAS_ESPERADAS <= nomes, TABELAS_ESPERADAS - nomes
+    assert nomes >= TABELAS_ESPERADAS, TABELAS_ESPERADAS - nomes
 
 
 async def test_impressao_duplicada_e_rejeitada(sessao) -> None:

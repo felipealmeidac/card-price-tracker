@@ -11,6 +11,7 @@ melhor não subir do que subir mentindo.
 """
 
 from dataclasses import dataclass
+from typing import Any
 
 import structlog
 from sqlalchemy import select
@@ -61,7 +62,13 @@ class ResumoDaCarga:
     atualizados: int
 
 
-async def _por_codigo(sessao: AsyncSession, modelo, codigo: str):
+async def _por_codigo(sessao: AsyncSession, modelo: Any, codigo: str) -> Any:
+    """Busca uma linha pelo campo ``code``.
+
+    O modelo entra como ``Any`` porque Game, Provider e Market não compartilham
+    uma base que declare ``code``. Os chamadores atribuem o resultado a
+    dicionários tipados, então o tipo se recupera ali.
+    """
     resultado = await sessao.execute(select(modelo).where(modelo.code == codigo))
     return resultado.scalar_one_or_none()
 

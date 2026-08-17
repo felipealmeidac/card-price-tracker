@@ -11,6 +11,7 @@ padrão, e não este arquivo.
 """
 
 import logging as logging_padrao
+from collections.abc import Mapping, MutableMapping
 from typing import Any
 
 import structlog
@@ -31,12 +32,9 @@ def _e_sensivel(chave: Any) -> bool:
 
 
 def _redigir_valor(valor: Any) -> Any:
-    """Percorre dicionários e sequências trocando valores de chave sensível."""
-    if isinstance(valor, dict):
-        return {
-            chave: VALOR_REDIGIDO if _e_sensivel(chave) else _redigir_valor(interno)
-            for chave, interno in valor.items()
-        }
+    """Percorre sequências e mapas trocando valores de chave sensível."""
+    if isinstance(valor, Mapping):
+        return _redigir_mapa(valor)
     if isinstance(valor, list):
         return [_redigir_valor(item) for item in valor]
     if isinstance(valor, tuple):
@@ -44,14 +42,23 @@ def _redigir_valor(valor: Any) -> Any:
     return valor
 
 
+def _redigir_mapa(mapa: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        chave: VALOR_REDIGIDO if _e_sensivel(chave) else _redigir_valor(interno)
+        for chave, interno in mapa.items()
+    }
+
+
 def redigir_segredos(
-    logger: Any, nome_metodo: str, event_dict: dict[str, Any]
-) -> dict[str, Any]:
+    logger: Any, nome_metodo: str, event_dict: MutableMapping[str, Any]
+) -> Mapping[str, Any]:
     """Processador structlog: troca todo valor de chave sensível por ``[REDACTED]``.
 
     A assinatura ``(logger, nome_metodo, event_dict)`` é a que o structlog exige.
+    O parâmetro é ``MutableMapping`` porque é isso que o structlog entrega — não
+    necessariamente um ``dict``.
     """
-    return _redigir_valor(event_dict)
+    return _redigir_mapa(event_dict)
 
 
 def configurar_logs(nivel: str = "INFO") -> None:

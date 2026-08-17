@@ -32,6 +32,10 @@ dev = [
     "pytest==9.1.1",
     "pytest-asyncio==1.4.0",
     "respx==0.23.1",
+    # mypy 2.3.1 saiu em 2026-08-15 e ruff 0.16.3 em 2026-08-13, ambos dentro da
+    # janela de 7 dias. Mantidos nas estáveis anteriores.
+    "mypy==2.3.0",
+    "ruff==0.16.2",
 ]
 
 [build-system]
@@ -45,3 +49,21 @@ include = ["app*"]
 testpaths = ["tests"]
 # Permite escrever testes assíncronos sem decorar cada função.
 asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+# E/F: erros e pyflakes · I: ordem de import · UP: sintaxe moderna
+# B: bugbear (armadilhas reais) · SIM: simplificações legíveis
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["app"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_return_any = true
+no_implicit_optional = true
+disallow_untyped_defs = true

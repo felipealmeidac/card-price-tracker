@@ -31,7 +31,9 @@ def test_saida_e_uma_linha_json_por_evento(capsys) -> None:
 def test_redige_chave_sensivel_no_topo() -> None:
     from app.logging import redigir_segredos
 
-    resultado = redigir_segredos(None, "info", {"event": "login", "password": "hunter2"})
+    resultado = redigir_segredos(
+        None, "info", {"event": "login", "password": "hunter2"}
+    )
 
     assert resultado["password"] == "[REDACTED]"
     assert resultado["event"] == "login"
@@ -42,7 +44,10 @@ def test_redige_chave_sensivel_aninhada() -> None:
 
     entrada = {
         "event": "chamada_externa",
-        "requisicao": {"headers": {"authorization": "Bearer abc123"}, "host": "api.scryfall.com"},
+        "requisicao": {
+            "headers": {"authorization": "Bearer abc123"},
+            "host": "api.scryfall.com",
+        },
     }
 
     resultado = redigir_segredos(None, "info", entrada)
@@ -92,7 +97,9 @@ def test_redige_dentro_de_lista_de_dicionarios() -> None:
     """Uma lista de itens é forma comum de log; o segredo não pode escapar por ela."""
     from app.logging import redigir_segredos
 
-    entrada = {"fontes": [{"nome": "scryfall", "api_key": "segredo"}, {"nome": "mypcards"}]}
+    entrada = {
+        "fontes": [{"nome": "scryfall", "api_key": "segredo"}, {"nome": "mypcards"}]
+    }
 
     resultado = redigir_segredos(None, "info", entrada)
 

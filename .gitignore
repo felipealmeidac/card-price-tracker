@@ -6,7 +6,12 @@
 __pycache__/
 *.pyc
 .venv/
+# As três ferramentas gravam um .gitignore próprio dentro do cache, mas depender
+# disso é implícito demais: se uma versão futura parar de fazê-lo, o cache entra
+# no commit sem ninguém notar.
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 # Metadados gerados pela instalação editável (pip install -e): regeneram sozinhos
 *.egg-info/
 

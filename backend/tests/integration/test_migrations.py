@@ -7,10 +7,10 @@ loop rodando. Os testes de PRAGMA, que precisam do nosso engine, são assíncron
 
 from pathlib import Path
 
-import pytest
-from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, text
+
+from alembic import command
 
 RAIZ_BACKEND = Path(__file__).resolve().parents[2]
 
@@ -61,7 +61,7 @@ def test_upgrade_cria_todas_as_tabelas(tmp_path: Path) -> None:
     command.upgrade(_config_alembic(banco), "head")
 
     nomes = _tabelas(banco)
-    assert TABELAS_ESPERADAS <= nomes, TABELAS_ESPERADAS - nomes
+    assert nomes >= TABELAS_ESPERADAS, TABELAS_ESPERADAS - nomes
     assert "alembic_version" in nomes
 
 
@@ -93,7 +93,7 @@ def test_indices_do_design_existem(tmp_path: Path) -> None:
     finally:
         engine.dispose()
 
-    assert INDICES_ESPERADOS <= encontrados, INDICES_ESPERADOS - encontrados
+    assert encontrados >= INDICES_ESPERADOS, INDICES_ESPERADOS - encontrados
 
 
 async def test_wal_busy_timeout_e_chaves_estrangeiras(tmp_path: Path) -> None:

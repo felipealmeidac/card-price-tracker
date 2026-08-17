@@ -18,6 +18,7 @@ import asyncio
 import time
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
+from typing import Any
 
 import httpx
 import structlog
@@ -117,7 +118,7 @@ class ClienteHttp:
         )
 
     async def get(
-        self, codigo_do_provedor: str, url: str, **kwargs
+        self, codigo_do_provedor: str, url: str, **kwargs: Any
     ) -> httpx.Response:
         """Executa um GET aplicando os três portões e a política de retentativa."""
         ate = await self._quarentena_ate(codigo_do_provedor)

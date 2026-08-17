@@ -7,6 +7,8 @@ esses 5 segundos congelariam o event loop e, com ele, toda requisição HTTP em 
 para o Scryfall e para as lojas.
 """
 
+from typing import Any
+
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -19,7 +21,7 @@ from sqlalchemy.ext.asyncio import (
 BUSY_TIMEOUT_MS = 5000
 
 
-def _aplicar_pragmas(conexao_dbapi, registro_de_conexao) -> None:
+def _aplicar_pragmas(conexao_dbapi: Any, registro_de_conexao: Any) -> None:
     """Aplica os PRAGMAs a cada conexão nova.
 
     São por conexão, e não por arquivo de banco: uma conexão que não os receba
