@@ -1,0 +1,4 @@
+# Normaliza as quebras de linha para LF no repositório.
+# Sem isto, um arquivo commitado com CRLF a partir do Windows quebra scripts de
+# shell e imagens Docker que rodam em Linux.
+* text=auto eol=lf

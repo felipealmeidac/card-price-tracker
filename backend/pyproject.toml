@@ -1,0 +1,43 @@
+[project]
+name = "card-price-tracker-backend"
+version = "0.1.0"
+description = "Coletor de preços e API de comparação de cartas de TCG"
+requires-python = ">=3.13"
+
+# Versões fixadas exatamente para tornar a instalação reproduzível.
+# Regra do projeto: não adotar pacote publicado há menos de 7 dias.
+# Verificação feita em 2026-08-17 (corte: 2026-08-10).
+dependencies = [
+    "fastapi==0.141.1",
+    # uvicorn 0.52.3 saiu em 2026-08-13, dentro da janela de 7 dias.
+    # Mantido na 0.52.1 (2026-08-01), a estável anterior.
+    "uvicorn[standard]==0.52.1",
+    "httpx==0.28.1",
+    # sqlalchemy 2.0.52 saiu em 2026-08-11, dentro da janela de 7 dias.
+    # Mantido na 2.0.51 (2026-06-15), a estável anterior.
+    "sqlalchemy==2.0.51",
+    "alembic==1.19.1",
+    "pydantic-settings==2.15.0",
+    "apscheduler==3.11.3",
+    "selectolax==0.4.11",
+    "structlog==26.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "respx==0.23.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Permite escrever testes assíncronos sem decorar cada função.
+asyncio_mode = "auto"

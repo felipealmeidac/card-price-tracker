@@ -1,0 +1,30 @@
+# Artefatos de planejamento do Epic — nunca devem ser versionados.
+# Esta entrada precisa existir antes de qualquer "git init".
+.epic/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Metadados gerados pela instalação editável (pip install -e): regeneram sozinhos
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Configuração local e segredos
+.env
+
+# Permissões locais do Claude Code: estado da máquina, não do projeto.
+# O settings.json compartilhado continua versionável — só o "local" sai.
+.claude/settings.local.json
+
+# Banco local: SQLite mais os arquivos auxiliares do modo WAL
+*.db
+*.db-wal
+*.db-shm
+
+# Projeto Android gerado pelo Capacitor (recriável via "cap sync")
+android/
