@@ -7,11 +7,11 @@ requisição foi gasta". Devolver 201 nos dois casos esconderia que a segunda
 chamada não fez nada.
 """
 
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 
+from app.api.tempo import InstanteUtc
 from app.composicao import Componentes, obter_componentes
 from app.services.erros import ImpressaoDesconhecida
 from app.services.wishlist import ItemDaLista, NaoEstaNaLista
@@ -29,11 +29,11 @@ class ItemResposta(BaseModel):
     collector_number: str | None
     language: str
     finish: str
-    added_at: datetime
+    added_at: InstanteUtc
     # Decimal como string, igual ao resto da API: JSON não tem decimal exato.
     amount_brl: str | None
     market: str | None
-    collected_at: datetime | None
+    collected_at: InstanteUtc | None
 
 
 class ListaResposta(BaseModel):

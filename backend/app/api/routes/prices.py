@@ -8,11 +8,11 @@ foram consultadas e por que cada uma não deu preço (R2.10).
 Só o 404 de impressão inexistente é erro, porque aí não há o que comparar.
 """
 
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
+from app.api.tempo import InstanteUtc
 from app.composicao import Componentes, obter_componentes
 from app.services.comparison import (
     LinhaDeComparacao,
@@ -46,7 +46,7 @@ class LinhaResposta(BaseModel):
     amount_brl: str | None
     fx_rate: str | None
     fx_stale: bool
-    collected_at: datetime | None
+    collected_at: InstanteUtc | None
     stale: bool
     listing_url: str | None
     failure_reason: str | None
@@ -56,7 +56,7 @@ class TaxaAplicada(BaseModel):
     base: str
     quote: str
     rate: str
-    fetched_at: datetime | None
+    fetched_at: InstanteUtc | None
     stale: bool
 
 
@@ -118,7 +118,7 @@ def _cambio(resultado: ResultadoDaComparacao) -> CambioResposta:
 
 
 class PontoResposta(BaseModel):
-    collected_at: datetime
+    collected_at: InstanteUtc
     amount_brl: str
 
 

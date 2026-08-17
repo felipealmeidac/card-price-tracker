@@ -8,12 +8,12 @@ Uma varredura recusada por sobreposição devolve **409**. Responder 202 a algo 
 não começou seria mentir sobre o resultado justamente para quem pediu.
 """
 
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 
+from app.api.tempo import InstanteUtc
 from app.collector.scheduler import GATILHO_MANUAL, ForaDaLista
 from app.composicao import Componentes, obter_componentes
 from app.db.models import CollectionRun
@@ -37,8 +37,8 @@ class ExecucaoResposta(BaseModel):
     trigger: str
     status: str
     points_recorded: int
-    started_at: datetime
-    finished_at: datetime | None
+    started_at: InstanteUtc
+    finished_at: InstanteUtc | None
 
 
 class ExecucoesResposta(BaseModel):

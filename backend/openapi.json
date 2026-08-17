@@ -846,7 +846,7 @@
           },
           "rate": {
             "title": "Rate",
-            "type": "number"
+            "type": "string"
           },
           "stale": {
             "title": "Stale",

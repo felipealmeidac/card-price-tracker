@@ -149,6 +149,8 @@ async def test_a_linha_carrega_o_contrato_inteiro(sessao, fabrica_de_sessoes) ->
 
     linha = {item["market"]: item for item in corpo["rows"]}["tcgplayer"]
     assert set(linha) == CAMPOS_DA_LINHA
+    # O carimbo sai com fuso: sem ele o navegador leria hora local.
+    assert linha["collected_at"].endswith("Z")
     # Dinheiro trafega como string: JSON não tem decimal exato.
     assert linha["amount"] == "2.00"
     assert linha["amount_brl"] == "10.00"

@@ -133,7 +133,8 @@ async def test_fx_expoe_a_taxa_e_a_marca_de_desatualizada(
     por_moeda = {t["base"]: t for t in resposta.json()["rates"]}
     assert por_moeda["USD"]["stale"] is True
     assert por_moeda["EUR"]["stale"] is False
-    assert por_moeda["USD"]["rate"] == 5.2131
+    # String decimal, igual à taxa que a comparação publica.
+    assert por_moeda["USD"]["rate"] == "5.2131"
     assert "fetched_at" in por_moeda["USD"]
 
 

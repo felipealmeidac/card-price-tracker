@@ -18,5 +18,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "vite.config.ts"]
+  // `tests` entra aqui de propósito: sem isso `tsc --noEmit` não olharia os
+  // testes, e um teste com erro de tipo passaria despercebido justamente no
+  // código que existe para provar que os tipos batem.
+  "include": ["src", "tests", "vite.config.ts"]
 }

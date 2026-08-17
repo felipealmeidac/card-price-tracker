@@ -7,7 +7,6 @@ brasileiras que a task 9 não conseguiu implementar também. Ler do banco listar
 oito provedores, quatro dos quais nunca dariam preço nenhum.
 """
 
-from datetime import datetime
 
 import structlog
 from fastapi import APIRouter, Depends
@@ -15,6 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import select, text
 
+from app.api.tempo import InstanteUtc
 from app.composicao import Componentes, obter_componentes
 from app.db.models import FxRate, Provider, agora_utc
 from app.services.fx import MOEDA_DESTINO, VALIDADE
@@ -34,14 +34,17 @@ class FonteResposta(BaseModel):
     games: list[str]
     markets: list[str]
     min_interval_seconds: float
-    last_request_at: datetime | None
+    last_request_at: InstanteUtc | None
 
 
 class TaxaResposta(BaseModel):
     base: str
     quote: str
-    rate: float
-    fetched_at: datetime
+    # String, e não número, para casar com a taxa que a comparação publica. Duas
+    # formas para o mesmo conceito obrigariam a interface a manter dois
+    # analisadores de taxa — e a errar em um deles.
+    rate: str
+    fetched_at: InstanteUtc
     stale: bool
 
 
@@ -113,7 +116,7 @@ async def taxas_de_cambio(
             TaxaResposta(
                 base=linha.base,
                 quote=linha.quote,
-                rate=linha.rate,
+                rate=str(linha.rate),
                 fetched_at=linha.fetched_at,
                 stale=(agora - linha.fetched_at) >= VALIDADE,
             )
