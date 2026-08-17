@@ -131,6 +131,7 @@ export const itemDaListaSchema = z.object({
   amount_brl: z.string().nullable(),
   market: z.string().nullable(),
   collected_at: instanteSchema.nullable(),
+  collection_pending: z.boolean(),
 })
 
 export const listaSchema = z.object({

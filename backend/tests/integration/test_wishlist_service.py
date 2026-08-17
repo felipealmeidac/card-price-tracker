@@ -191,6 +191,10 @@ async def test_listar_sem_preco_traz_a_entrada_com_valor_vazio(
     assert len(itens) == 1
     assert itens[0].amount_brl is None
     assert itens[0].market is None
+    # R6.3: acabou de entrar, a coleta foi enfileirada — e a tela precisa poder
+    # dizer "coletando" em vez de deduzir isso de "sem preço", que continuaria
+    # verdadeiro depois que a coleta falhasse.
+    assert itens[0].collection_pending is True
 
 
 async def test_lista_vazia_devolve_lista_vazia(semeado, fabrica_de_sessoes) -> None:

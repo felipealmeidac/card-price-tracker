@@ -34,6 +34,7 @@ class ItemResposta(BaseModel):
     amount_brl: str | None
     market: str | None
     collected_at: InstanteUtc | None
+    collection_pending: bool
 
 
 class ListaResposta(BaseModel):
@@ -67,6 +68,7 @@ def _item(origem: ItemDaLista) -> ItemResposta:
         ),
         market=origem.market,
         collected_at=origem.collected_at,
+        collection_pending=origem.collection_pending,
     )
 
 

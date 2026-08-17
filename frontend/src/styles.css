@@ -1,0 +1,257 @@
+/*
+ * Layout responsivo de 360 px a 1920 px (R10.5).
+ *
+ * A estratégia é uma só: nada tem largura fixa, e o único elemento que pode
+ * ficar mais largo que a tela — a tabela de comparação — rola dentro do próprio
+ * contêiner. Deixar a página rolar na horizontal empurraria a navegação para
+ * fora de alcance justamente no aparelho de 360 px, que é onde ela mais importa.
+ */
+
+:root {
+  --tinta: #1f2933;
+  --tinta-fraca: #52606d;
+  --fundo: #f5f7fa;
+  --superficie: #ffffff;
+  --borda: #cbd2d9;
+  --destaque: #2563eb;
+  --alerta: #b45309;
+  --erro: #b91c1c;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fundo);
+}
+
+.aplicacao {
+  /* Sem largura fixa: `min()` acompanha telas estreitas e trava o texto num
+     comprimento legível nas largas. */
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header h1 {
+  font-size: 1.4rem;
+  margin: 0 0 0.75rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--tinta);
+  cursor: pointer;
+  /* 44 px é o alvo de toque confortável num telefone. */
+  min-height: 2.75rem;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--destaque);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tela {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.tela h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.formulario input,
+.formulario select {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  /* Cresce até ocupar a linha, mas nunca exige mais que a tela tem. */
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.dica,
+.vazio {
+  color: var(--tinta-fraca);
+}
+
+.aviso {
+  color: var(--alerta);
+}
+
+.recado {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--destaque);
+  background: var(--fundo);
+}
+
+.resultados,
+.entradas,
+.legenda,
+.falhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.resultados li,
+.entradas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: var(--tinta-fraca);
+  font-size: 0.9rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* O contêiner absorve a largura da tabela; a página nunca rola na horizontal. */
+.rolagem {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  /* Abaixo disso as colunas se espremem a ponto de embaralhar os números — é
+     preferível rolar o contêiner. */
+  min-width: 34rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--borda);
+  vertical-align: top;
+}
+
+.preco {
+  display: flex;
+  flex-direction: column;
+}
+
+.preco small,
+.identidade small {
+  color: var(--tinta-fraca);
+  font-weight: normal;
+}
+
+.situacao {
+  color: var(--tinta-fraca);
+}
+
+.situacao-failed,
+.situacao-unavailable {
+  color: var(--erro);
+}
+
+.intermediario {
+  color: var(--tinta-fraca);
+}
+
+.estatisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.estatisticas dt {
+  color: var(--tinta-fraca);
+  font-size: 0.9rem;
+}
+
+.estatisticas dd {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.marca {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.grafico {
+  width: 100%;
+}
+
+.falhas li {
+  color: var(--erro);
+  padding: 0.25rem 0;
+}
+
+@media (min-width: 48rem) {
+  .aplicacao {
+    padding: 1.5rem;
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+  }
+}

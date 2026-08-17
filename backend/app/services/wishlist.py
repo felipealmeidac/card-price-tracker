@@ -21,9 +21,15 @@ import structlog
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.collector.queue import PRIORIDADE_IMEDIATA, FalhaAoEnfileirar, enfileirar
+from app.collector.queue import (
+    ESTADOS_ATIVOS,
+    PRIORIDADE_IMEDIATA,
+    FalhaAoEnfileirar,
+    enfileirar,
+)
 from app.db.models import (
     Card,
+    CollectionTask,
     Game,
     Market,
     PriceQuote,
@@ -67,6 +73,10 @@ class ItemDaLista:
     amount_brl: Decimal | None = None
     market: str | None = None
     collected_at: datetime | None = None
+    # Há coleta enfileirada ou em execução para esta impressão (R6.3). Sem este
+    # campo, a tela teria de deduzir "coletando" de "sem preço" — e diria isso
+    # para sempre sobre uma carta cuja coleta já falhou ou já não achou preço.
+    collection_pending: bool = False
 
 
 def _de_centavos(centavos: int) -> Decimal:
@@ -188,10 +198,25 @@ class ServicoDeListaDeDesejos:
                         ),
                         market=cotacao[1] if cotacao is not None else None,
                         collected_at=cotacao[2] if cotacao is not None else None,
+                        collection_pending=await self._tem_coleta_ativa(
+                            sessao, entrada.print_id
+                        ),
                     )
                 )
 
         return itens
+
+    async def _tem_coleta_ativa(self, sessao: AsyncSession, print_id: int) -> bool:
+        """Se alguma fonte ainda deve visitar esta impressão."""
+        consulta = (
+            select(CollectionTask.id)
+            .where(
+                CollectionTask.print_id == print_id,
+                CollectionTask.status.in_(ESTADOS_ATIVOS),
+            )
+            .limit(1)
+        )
+        return (await sessao.execute(consulta)).first() is not None
 
     async def _cotacao_mais_recente(
         self, sessao: AsyncSession, print_id: int

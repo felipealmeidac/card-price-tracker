@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 
 import { App } from './App'
 import { criarQueryClient } from './queryClient'
+import './styles.css'
 
 const container = document.getElementById('root')
 

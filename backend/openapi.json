@@ -490,6 +490,10 @@
             ],
             "title": "Collected At"
           },
+          "collection_pending": {
+            "title": "Collection Pending",
+            "type": "boolean"
+          },
           "collector_number": {
             "anyOf": [
               {
@@ -565,7 +569,8 @@
           "added_at",
           "amount_brl",
           "market",
-          "collected_at"
+          "collected_at",
+          "collection_pending"
         ],
         "title": "ItemResposta",
         "type": "object"
