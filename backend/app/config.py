@@ -125,6 +125,22 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./card_price_tracker.db"
     api_host: str = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1, le=65535)
+
+    # A interface roda noutra origem — outra porta no PC, outro esquema no
+    # Android —, então sem CORS o navegador bloqueia toda chamada e a aplicação
+    # simplesmente não funciona. A lista é explícita, e não `*`, porque esta API
+    # não tem autenticação: com origem livre, qualquer página que o usuário
+    # abrisse poderia ler a lista de desejos dele e disparar coletas.
+    # O empacotamento Android (task 18) acrescenta a origem do Capacitor aqui.
+    cors_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173",
+        ]
+    )
+
     providers: dict[str, ProviderSettings] = Field(
         default_factory=_provedores_padrao
     )

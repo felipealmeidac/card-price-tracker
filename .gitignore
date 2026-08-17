@@ -33,3 +33,7 @@ dist/
 
 # Projeto Android gerado pelo Capacitor (recriável via "cap sync")
 android/
+
+# Artefatos da suite ponta a ponta
+test-results/
+playwright-report/

@@ -16,6 +16,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import cards, collect, ops, prices, wishlist
 from app.composicao import Componentes
@@ -28,6 +29,11 @@ PREFIXO = "/api"
 
 def criar_app(componentes: Componentes | None = None) -> FastAPI:
     """Cria a aplicação. Passe ``componentes`` para injetar um grafo próprio."""
+    # Precisa existir antes do ciclo de vida: o CORS é middleware, e middleware
+    # se registra na construção da aplicação, não na partida dela.
+    configuracoes = (
+        componentes.configuracoes if componentes is not None else Settings()
+    )
 
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
@@ -36,7 +42,6 @@ def criar_app(componentes: Componentes | None = None) -> FastAPI:
             yield
             return
 
-        configuracoes = Settings()
         configurar_logs()
         engine = criar_engine(configuracoes.database_url)
         montados = Componentes.montar(
@@ -63,6 +68,16 @@ def criar_app(componentes: Componentes | None = None) -> FastAPI:
         title="Card Price Tracker",
         summary="Comparação de preços de cartas de TCG",
         lifespan=ciclo_de_vida,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=configuracoes.cors_origins,
+        # Nenhum cookie, nenhuma sessão: liberar credenciais só ampliaria a
+        # superfície sem servir a nada que exista.
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["accept", "content-type"],
     )
 
     if componentes is not None:
