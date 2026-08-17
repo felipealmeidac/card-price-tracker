@@ -2,9 +2,11 @@
 
 from sqlalchemy import func, select
 
-# 3 jogos + 7 provedores + 6 mercados + 10 vínculos.
+# 3 jogos + 8 provedores + 6 mercados + 10 vínculos.
+# O oitavo provedor é o fx: não serve mercado, mas é um host que chamamos.
 VINCULOS_ESPERADOS = 10
-TOTAL_PRIMEIRA_CARGA = 3 + 7 + 6 + VINCULOS_ESPERADOS
+PROVEDORES_ESPERADOS = 8
+TOTAL_PRIMEIRA_CARGA = 3 + PROVEDORES_ESPERADOS + 6 + VINCULOS_ESPERADOS
 
 
 async def _contar(sessao, modelo) -> int:
@@ -21,7 +23,7 @@ async def test_primeira_carga_insere_tudo(sessao) -> None:
     await sessao.commit()
 
     assert await _contar(sessao, Game) == 3
-    assert await _contar(sessao, Provider) == 7
+    assert await _contar(sessao, Provider) == PROVEDORES_ESPERADOS
     assert await _contar(sessao, Market) == 6
     assert await _contar(sessao, ProviderMarket) == VINCULOS_ESPERADOS
     assert resumo.inseridos == TOTAL_PRIMEIRA_CARGA
@@ -41,7 +43,7 @@ async def test_segunda_carga_nao_insere_nada(sessao) -> None:
     await sessao.commit()
 
     assert resumo.inseridos == 0
-    assert await _contar(sessao, Provider) == 7
+    assert await _contar(sessao, Provider) == PROVEDORES_ESPERADOS
     assert await _contar(sessao, ProviderMarket) == VINCULOS_ESPERADOS
 
 

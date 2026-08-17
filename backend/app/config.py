@@ -96,6 +96,16 @@ def _provedores_padrao() -> dict[str, ProviderSettings]:
             min_interval_seconds=360.0,
             rate_bucket="liga",
         ),
+        # O câmbio não serve mercado nenhum, mas é um host que chamamos — e um
+        # provedor é justamente "quem emite a requisição e carrega o ritmo".
+        # Modelá-lo assim mantém a regra de porta única de saída: todo tráfego
+        # passa pelo cliente compartilhado, com os mesmos portões.
+        "fx": ProviderSettings(
+            base_url="https://economia.awesomeapi.com.br",
+            min_interval_seconds=1.0,
+            rate_bucket="fx",
+            official_api=True,
+        ),
     }
 
 

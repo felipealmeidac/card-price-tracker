@@ -7,8 +7,9 @@ o restante do texto está em português.
 import pytest
 from pydantic import ValidationError
 
-# Os sete provedores previstos no design. Um provedor é quem faz a requisição e
-# carrega o limite de ritmo — diferente de mercado, que é a quem o preço pertence.
+# Os oito provedores. Um provedor é quem faz a requisição e carrega o limite de
+# ritmo — diferente de mercado, que é a quem o preço pertence. Nem todo provedor
+# serve mercado: o riftscribe entrega catálogo e o fx entrega taxa de câmbio.
 PROVEDORES_ESPERADOS = {
     "scryfall",
     "pokemontcg",
@@ -17,6 +18,7 @@ PROVEDORES_ESPERADOS = {
     "ligamagic",
     "ligapokemon",
     "ligariftbound",
+    "fx",
 }
 
 LOJAS_LIGA = ("ligamagic", "ligapokemon", "ligariftbound")
