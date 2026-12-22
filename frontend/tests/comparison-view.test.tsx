@@ -200,6 +200,25 @@ describe('ComparisonView', () => {
     expect(screen.getByText(/taxa de câmbio/i)).toBeInTheDocument()
   })
 
+  it('separa as taxas quando há mais de uma moeda', async () => {
+    vi.mocked(obterComparacao).mockResolvedValue(
+      resposta([linha()], {
+        fx: {
+          rates: [
+            { base: 'EUR', quote: 'BRL', rate: '6.0', fetched_at: '2026-08-17T16:41:03Z', stale: false },
+            { base: 'USD', quote: 'BRL', rate: '5.0', fetched_at: '2026-08-17T16:41:03Z', stale: false },
+          ],
+        },
+      }) as never,
+    )
+    montar()
+    await linhas()
+
+    // Regressão: as duas taxas saíam coladas — "…)USD 5.0".
+    const texto = screen.getByText(/taxa de câmbio/i).textContent ?? ''
+    expect(texto).toMatch(/EUR 6\.0 \(.+\) · USD 5\.0/)
+  })
+
   it('lista as fontes que falharam com o motivo', async () => {
     vi.mocked(obterComparacao).mockResolvedValue(
       resposta([linha({ status: 'failed', amount_brl: null })], {

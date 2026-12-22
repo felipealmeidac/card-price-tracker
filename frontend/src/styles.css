@@ -255,3 +255,15 @@ td {
     font-size: 1.75rem;
   }
 }
+
+/* Wide screens: fixed columns so the price lines up across rows. With flex and
+   space-between the price floated wherever the card name left room. Below this
+   width the wrapping flex layout above is kept, since a fixed price column would
+   squeeze the card name into several lines. */
+@media (min-width: 64rem) {
+  .entradas li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem auto;
+    column-gap: 1rem;
+  }
+}

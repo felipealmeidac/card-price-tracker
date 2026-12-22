@@ -137,8 +137,10 @@ export function ComparisonView({ printId }: Props) {
             {dados.fx.rates.length > 0 && (
               <p className="cambio">
                 Taxa de câmbio aplicada:{' '}
-                {dados.fx.rates.map((taxa) => (
+                {dados.fx.rates.map((taxa, i) => (
                   <span key={taxa.base}>
+                    {/* Sem separador as taxas se colavam: "…15:06)USD 5.67". */}
+                    {i > 0 && ' · '}
                     {taxa.base} {taxa.rate} ({formatarInstante(taxa.fetched_at)})
                     {taxa.stale && <em> — taxa desatualizada</em>}
                   </span>
