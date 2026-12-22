@@ -32,9 +32,7 @@ INDICES_SOB_GESTAO_MANUAL = frozenset({"ix_price_quote_print_market_collected"})
 
 
 def _incluir_objeto(objeto, nome, tipo, refletido, comparar_com) -> bool:
-    if tipo == "index" and nome in INDICES_SOB_GESTAO_MANUAL:
-        return False
-    return True
+    return not (tipo == "index" and nome in INDICES_SOB_GESTAO_MANUAL)
 
 
 def _url_do_banco() -> str:
