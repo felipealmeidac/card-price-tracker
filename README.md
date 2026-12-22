@@ -7,6 +7,23 @@ all converted to Brazilian reais (BRL).
 Search works in **Portuguese or English**: the app matches the same card across sources and
 **refuses to match when unsure** instead of showing the wrong price.
 
+## Screenshots
+
+**Price comparison** — every source listed with an explicit status, prices converted to BRL at
+the exchange rate shown:
+
+![Price comparison for Lightning Bolt (Magic 2010)](docs/screenshots/comparison.png)
+
+**Search** — Portuguese and English names side by side, one row per printing and finish:
+
+![Search results for Lightning Bolt](docs/screenshots/search.png)
+
+**Wishlist** — tracked cards across games with the lowest current price, re-collected nightly:
+
+![Wishlist with a Pokémon and a Magic card](docs/screenshots/wishlist.png)
+
+<sub>Interface in Brazilian Portuguese. Prices are live data from 2026-12-22.</sub>
+
 ## Features
 
 - **Card search** in PT/EN across catalog sources (Scryfall, pokemontcg.io, RiftScribe).
