@@ -18,7 +18,8 @@ the exchange rate shown:
 
 ![Search results for Lightning Bolt](docs/screenshots/search.png)
 
-**Wishlist** — tracked cards across games with the lowest current price, re-collected nightly:
+**Wishlist** — tracked cards across games with their most recently collected price, re-collected
+nightly:
 
 ![Wishlist with a Pokémon and a Magic card](docs/screenshots/wishlist.png)
 
